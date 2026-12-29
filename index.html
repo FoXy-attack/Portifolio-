@@ -113,7 +113,7 @@
           <p>Um assistente tira dúvidas por texto e voz. O pedido chega com origem e status em um painel protegido por senha.</p>
         </div>
         <a class="bot claro" href="https://cotador-rhuann.netlify.app" target="_blank" rel="noopener">Abrir o cotador</a>
-        <button class="lk" id="ler-cotador" type="button">Ler o README</button>
+        <button class="lk" id="ler-cotador" type="button">Ler o README completo</button>
       </div>
       <div class="mesa" aria-hidden="true">
         <div class="note">
@@ -143,12 +143,23 @@
   </div>
 </section>
 
-<section class="outros" aria-labelledby="t-outros">
-  <div class="larg cab">
-    <div><h2 id="t-outros">Mais projetos meus</h2><p class="sub-t">Quase todos estão no GitHub. Abra o README para ver o problema, como funciona e as tecnologias.</p></div>
-    <div class="setas"><button type="button" data-c="trilho" data-d="-1" aria-label="Projeto anterior"></button><button type="button" data-c="trilho" data-d="1" aria-label="Próximo projeto"></button></div>
+<section class="outros" id="mais" aria-labelledby="t-outros">
+  <div class="larg">
+    <div class="cab"><h2 id="t-outros">Mais projetos meus</h2>
+      <div class="setas"><button type="button" data-d="-1" aria-label="Projeto anterior"></button><button type="button" data-d="1" aria-label="Próximo projeto"></button></div></div>
+    <div class="abas" id="abas" role="group" aria-label="Escolha um projeto"></div>
+    <div class="demo">
+      <div class="mesa" id="mesaDemo"><div class="note">
+        <div class="tampa"><div class="tela" id="telas"></div></div><div class="base"><i></i></div>
+      </div></div>
+      <div class="explica" id="explica">
+        <h3 id="d-nome"></h3><p id="d-texto"></p>
+        <ol class="passos" id="d-passos"></ol>
+        <p class="tec"><b>Feito com:</b> <span id="d-tec"></span></p>
+        <div class="acoes"><button type="button" class="bot forte" id="d-ler">Ler o README completo</button><a class="lk" id="d-gh" target="_blank" rel="noopener">GitHub</a><a class="lk" id="d-site" target="_blank" rel="noopener">Abrir o projeto</a></div>
+      </div>
+    </div>
   </div>
-  <div class="trilho" id="trilho" tabindex="0" aria-label="Projetos, role para o lado"></div>
 </section>
 
 <section class="certs" id="certificados">

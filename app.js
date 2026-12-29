@@ -52,32 +52,46 @@ leitor.addEventListener("click", e => { if (e.target === leitor) leitor.close();
 leitor.addEventListener("close", () => { raiz.style.overflow = ""; });
 $("#ler-cotador").addEventListener("click", () => abrirReadme(COTADOR.repo));
 
-/* projetos */
-const trilho = $("#trilho");
-const cartoes = PROJETOS.map(p => {
-  const c = el("article", "proj"), m = el("div", "midia"), b = el("div", "corpo"), pe = el("div", "pe");
-  if (p.img) { const i = el("img"); i.src = p.img; i.alt = "Tela do projeto " + p.nome; i.width = p.w; i.height = p.h; i.loading = "lazy"; m.append(i); }
-  if (p.fluxo) { const u = el("ol", "fluxo"); p.fluxo.forEach((f, i) => { const l = el("li", "", f); l.style.setProperty("--i", i); u.append(l); }); m.append(u); }
-  if (p.fraude) { const f = el("div", "fraude"); f.append(el("div", "", "Fraudes encontradas, de 98")); p.fraude.forEach(([n, v]) => { const d = el("div", "", n + ": " + v), t = el("i"); t.style.setProperty("--v", v / 98 * 100 + "%"); d.append(t); f.append(d); }); m.append(f); }
-  const tag = el("span", "combina", "Desta área");
-  pe.append(tag);
-  if (p.repo) { const a = el("button", "ler", "Ler o README"); a.type = "button"; a.addEventListener("click", () => abrirReadme(p.repo)); pe.append(a); }
-  if (!p.repo) pe.append(el("span", "", "Uso no trabalho"));
-  b.append(el("h3", "", p.nome), el("p", "", p.texto), pe); c.append(m, b); trilho.append(c);
-  return { c, p, tag };
-});
-function inclinar() {
-  if (calmo) return;
-  const meio = innerWidth / 2;
-  for (const { c } of cartoes) {
-    const x = c.offsetLeft - trilho.scrollLeft + c.offsetWidth / 2 - meio, t = lim(x / c.offsetWidth, -2, 2);
-    c.style.transform = `translateZ(${-Math.abs(t) * 130}px) rotateY(${-t * 26}deg)`;
-  }
+/* demonstração de cada projeto no notebook */
+const outros = $("#mais"), mesaDemo = $("#mesaDemo"), telas = $("#telas"), lista = $("#d-passos"), abas = $("#abas");
+const ANGULOS = [-20, 2, 13], ESPERA = 5000;
+let proj = 0, etapa = 0, relogio = 0, demoVisivel = false, manual = calmo, troca = 0;
+const botoes = PROJETOS.map((p, i) => { const b = el("button", "", p.nome); b.type = "button"; b.addEventListener("click", () => mostrar(i, true)); abas.append(b); return b; });
+function mudarEtapa(n) {
+  etapa = n; relogio = 0;
+  [...telas.children].forEach((t, i) => t.classList.toggle("on", i === n));
+  [...lista.children].forEach((l, i) => { l.classList.toggle("on", i === n); l.firstChild.setAttribute("aria-pressed", i === n); });
+  mesaDemo.style.setProperty("--ry", ANGULOS[n] + "deg");
 }
-trilho.addEventListener("scroll", () => requestAnimationFrame(inclinar), { passive: true });
-const passoTrilho = d => trilho.scrollBy({ left: d * (cartoes[0].c.offsetWidth + 18), behavior: calmo ? "auto" : "smooth" });
-$$(".setas button").forEach(b => b.addEventListener("click", () => passoTrilho(+b.dataset.d)));
-trilho.addEventListener("keydown", e => { if (e.target === trilho && /Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); passoTrilho(e.key === "ArrowLeft" ? -1 : 1); } });
+function mostrar(i, usuario) {
+  proj = (i + PROJETOS.length) % PROJETOS.length; const p = PROJETOS[proj], vez = ++troca; relogio = 0;
+  botoes.forEach((b, k) => b.setAttribute("aria-pressed", k === proj));
+  if (usuario) { manual = calmo; abas.scrollTo({ left: botoes[proj].offsetLeft - 20, behavior: calmo ? "auto" : "smooth" }); }
+  mesaDemo.style.setProperty("--lid", "-88deg");
+  const montar = () => {
+    if (vez !== troca) return;
+    outros.dataset.tom = proj % 3;
+    $("#d-nome").textContent = p.nome; $("#d-texto").textContent = p.texto; $("#d-tec").textContent = p.tec;
+    telas.replaceChildren(...p.passos.map((t, k) => { const m = el("img"); m.src = `img/telas/${p.tela}${k + 1}.webp`; m.alt = "Tela da demonstração: " + t; m.width = 1200; m.height = 750; return m; }));
+    lista.replaceChildren(...p.passos.map((t, k) => { const l = el("li"), b = el("button", "", t); b.type = "button"; b.addEventListener("click", () => { manual = true; mudarEtapa(k); }); l.append(b); return l; }));
+    $("#d-ler").hidden = $("#d-gh").hidden = !p.repo; if (p.repo) $("#d-gh").href = GH + p.repo;
+    $("#d-site").hidden = !p.site; if (p.site) $("#d-site").href = p.site;
+    const x = $("#explica"); x.classList.remove("troca"); void x.offsetWidth; if (usuario) x.classList.add("troca");
+    mudarEtapa(0); mesaDemo.style.setProperty("--lid", "5deg");
+  };
+  usuario && !calmo ? setTimeout(montar, 480) : montar();
+}
+$("#d-ler").addEventListener("click", () => abrirReadme(PROJETOS[proj].repo));
+$$(".setas button").forEach(b => b.addEventListener("click", () => mostrar(proj + +b.dataset.d, true)));
+let toque = null;
+mesaDemo.addEventListener("pointerdown", e => { toque = e.clientX; });
+addEventListener("pointerup", e => { if (toque === null) return; const d = e.clientX - toque; toque = null; if (Math.abs(d) > 45) mostrar(proj + (d < 0 ? 1 : -1), true); });
+addEventListener("pointercancel", () => { toque = null; });
+function quadroDemo(dt) {
+  if (manual || leitor.open) return;
+  relogio += dt * 1000; lista.style.setProperty("--t", Math.min(1, relogio / ESPERA));
+  if (relogio > ESPERA) mudarEtapa((etapa + 1) % PROJETOS[proj].passos.length);
+}
 
 /* anel 3D de certificados */
 const area = $("#anelArea"), anel = $("#anel"), N = CERTIFICADOS.length, passo = 360 / N;
@@ -95,7 +109,7 @@ CERTIFICADOS.forEach(c => { const l = el("li"); l.append(el("b", "", c.nome), [c
 function medir() {
   const w = placas[0].offsetWidth; R = Math.round((w + 22) / 2 / Math.tan(Math.PI / N));
   placas.forEach((p, i) => p.style.transform = `rotateY(${i * passo}deg) translateZ(${R}px)`);
-  pintarAnel(); inclinar();
+  pintarAnel();
 }
 function pintarAnel() {
   anel.style.transform = `translateZ(${-R}px) rotateX(-5deg) rotateY(${rot}deg)`;
@@ -179,9 +193,8 @@ function escolher(id, usuario) {
   $("#m-chips").replaceChildren(...a.chips.map(c => el("li", "", c)));
   const cv = $("#m-cv"); cv.href = a.cv; cv.textContent = "Baixar currículo desta área";
   $$(".folha").forEach(f => f.classList.toggle("on", f.getAttribute("href") === a.cv));
-  cartoes.sort((x, y) => y.p.areas.includes(id) - x.p.areas.includes(id));
-  cartoes.forEach(({ c, p, tag }) => { tag.hidden = !p.areas.includes(id); trilho.append(c); });
-  centrar();
+  botoes.forEach((b, i) => b.classList.toggle("fora", !PROJETOS[i].areas.includes(id)));
+  mostrar(PROJETOS.findIndex(p => p.areas.includes(id)), false);
   placas.forEach((p, i) => p.classList.toggle("fora", !CERTIFICADOS[i].areas.includes(id)));
   if (usuario) {
     vira = false; if (!calmo) { giro -= 360; const u = corda[PTS - 1]; u.px = u.x + 9; }
@@ -191,14 +204,8 @@ function escolher(id, usuario) {
 }
 for (const [id, a] of Object.entries(AREAS)) { const b = el("button", "", a.botao); b.type = "button"; b.dataset.a = id; b.addEventListener("click", () => escolher(id, true)); $("#areas").append(b); }
 
-/* em tela larga, começa no segundo cartão para mostrar três */
-function centrar() {
-  const c = cartoes[innerWidth > 900 ? 1 : 0].c, antes = trilho.style.scrollBehavior;
-  trilho.style.scrollBehavior = "auto"; trilho.scrollLeft = c.offsetLeft - (trilho.clientWidth - c.offsetWidth) / 2; trilho.style.scrollBehavior = antes; inclinar();
-}
-
 /* rolagem */
-const filme = $(".filme"), mesa = $(".mesa"), cenas = $$(".cenas p"), vitrine = $("#vitrine"), linha = $("#linha"), itens = $$("#linha li");
+const filme = $(".filme"), mesa = $(".filme .mesa"), cenas = $$(".cenas p"), vitrine = $("#vitrine"), linha = $("#linha"), itens = $$("#linha li");
 function rolar() {
   const vh = innerHeight;
   raiz.style.setProperty("--sp", scrollY / Math.max(1, raiz.scrollHeight - vh));
@@ -221,13 +228,14 @@ addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFra
 
 const visao = new IntersectionObserver(es => es.forEach(e => {
   if (e.target === area) anelVisivel = e.isIntersecting;
+  if (e.target === mesaDemo) demoVisivel = e.isIntersecting;
   if (e.target === palco) crachaVisivel = e.isIntersecting;
   if (e.target.id === "barra" && e.isIntersecting) { const a = new Date(2026, 9, 1), b = new Date(2029, 11, 1); e.target.style.setProperty("--v", lim((Date.now() - a) / (b - a) * 100, 4, 100) + "%"); }
 }));
-[area, palco, $("#barra")].forEach(e => visao.observe(e));
+[area, palco, mesaDemo, $("#barra")].forEach(e => visao.observe(e));
 
 let largura = 0;
-function ajustar() { if (innerWidth === largura) return; largura = innerWidth; medir(); armar(); centrar(); rolar(); }
+function ajustar() { if (innerWidth === largura) return; largura = innerWidth; medir(); armar(); rolar(); }
 addEventListener("resize", ajustar);
 escolher("crm", false); ajustar();
 document.fonts?.ready.then(rolar);
@@ -237,6 +245,7 @@ function quadro(t) {
   const dt = Math.min(.05, (t - antes) / 1000); antes = t;
   if (crachaVisivel) { sobra += dt; while (sobra > 1 / 60) { fisica(); sobra -= 1 / 60; } desenharCracha(t); }
   if (anelVisivel) quadroAnel(dt);
+  if (demoVisivel) quadroDemo(dt);
   requestAnimationFrame(quadro);
 }
 if (!calmo) requestAnimationFrame(quadro);
