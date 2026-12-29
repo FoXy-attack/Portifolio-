@@ -31,26 +31,46 @@ const novoSelo = i => {
 gravar($("#gravura"), [[490, 31, .24, 7], [330, 23, .3, 6], [190, 17, .36, 5]]);
 gravar($("#selo"), [[105, 19, .3, 5], [62, 11, .4, 4]]);
 
-/* leitor de README */
-const LEITURA = [COTADOR, ...PROJETOS.filter(p => p.repo)], leitor = $("#leitor"), guia = $("#guia"), folha = $("#readme"), guardado = {};
-LEITURA.forEach(p => { const b = el("button", "", p.nome); b.type = "button"; b.dataset.r = p.repo; b.addEventListener("click", () => abrirReadme(p.repo)); guia.append(b); });
-async function abrirReadme(repo) {
-  const p = LEITURA.find(x => x.repo === repo); if (!p) return;
-  if (!leitor.open) { leitor.showModal(); raiz.style.overflow = "hidden"; }
-  guia.querySelectorAll("button").forEach(b => { const s = b.dataset.r === repo; b.setAttribute("aria-current", s); if (s) guia.scrollTo({ left: b.offsetLeft - 20 }); });
-  $("#l-tit").textContent = p.nome; $("#l-gh").href = GH + repo; const s = $("#l-site"); s.hidden = !p.site; if (p.site) s.href = p.site;
+/* visor de projeto: testar e ler o README */
+const VISOR = [COTADOR, LOJA, ...PROJETOS], LEITURA = VISOR, leitor = $("#leitor"), guia = $("#guia"), folha = $("#readme"), palcoDemo = $("#demo"), guardado = {};
+let aberto = null, modo = "testar";
+VISOR.forEach((p, i) => { if (!i) guia.append(el("b", "", "Em destaque")); if (i === 2) guia.append(el("b", "", "Outros projetos")); const b = el("button", "", p.nome); b.type = "button"; b.dataset.n = p.nome; b.addEventListener("click", () => abrirProjeto(p, modo)); guia.append(b); });
+function abrirProjeto(p, querido, origem) {
+  modo = querido === "readme" && !p.repo ? "testar" : querido;
+  if (!leitor.open) {
+    leitor.showModal(); raiz.style.overflow = "hidden";
+    if (origem && !calmo) { const o = origem.getBoundingClientRect(), d = leitor.getBoundingClientRect(); leitor.animate([{ transform: `translate(${o.left + o.width / 2 - d.left - d.width / 2}px,${o.top + o.height / 2 - d.top - d.height / 2}px) scale(${o.width / d.width},${o.height / d.height})`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.9,.2,1)" }); }
+  }
+  guia.querySelectorAll("button").forEach(b => { const s = b.dataset.n === p.nome; b.setAttribute("aria-current", s); if (s) guia.scrollTo({ left: b.offsetLeft - 20 }); });
+  $("#l-tit").textContent = p.nome; const g = $("#l-gh"), s = $("#l-site"); g.hidden = !p.repo; if (p.repo) g.href = GH + p.repo; s.hidden = !p.site; if (p.site) s.href = p.site;
+  $("#v-readme").hidden = !p.repo; $("#v-testar").setAttribute("aria-pressed", modo === "testar"); $("#v-readme").setAttribute("aria-pressed", modo === "readme");
+  $("#v-nota").textContent = modo === "testar" ? p.nota : ""; palcoDemo.hidden = modo !== "testar"; folha.hidden = modo !== "readme";
+  if (aberto !== p) { palcoDemo.replaceChildren(); palcoDemo.dataset.d = ""; aberto = p; }
+  if (modo === "testar") { if (palcoDemo.dataset.d !== p.demo) { palcoDemo.dataset.d = p.demo; palcoDemo.className = "d-" + p.demo; DEMOS[p.demo](palcoDemo); palcoDemo.scrollTop = 0; } } else carregarReadme(p.repo);
+}
+const abrirReadme = repo => abrirProjeto(VISOR.find(x => x.repo === repo), "readme");
+async function carregarReadme(repo) {
   leitor.dataset.r = repo; folha.textContent = "Abrindo o README…";
   try {
     if (!guardado[repo]) { const q = await fetch("readmes/" + repo + ".html"); if (!q.ok) throw 0; guardado[repo] = await q.text(); }
     if (leitor.dataset.r !== repo) return;
     folha.innerHTML = guardado[repo]; /* arquivo do próprio site, sem texto de visitantes */
   } catch { folha.textContent = "Não consegui abrir o README aqui. Use o botão Ver no GitHub."; }
-  folha.scrollTop = 0; folha.classList.remove("troca"); void folha.offsetWidth; folha.classList.add("troca");
+  folha.scrollTop = 0;
 }
+$("#v-testar").addEventListener("click", () => abrirProjeto(aberto, "testar")); $("#v-readme").addEventListener("click", () => abrirProjeto(aberto, "readme"));
 $("#l-fechar").addEventListener("click", () => leitor.close());
 leitor.addEventListener("click", e => { if (e.target === leitor) leitor.close(); });
-leitor.addEventListener("close", () => { raiz.style.overflow = ""; });
+leitor.addEventListener("close", () => { raiz.style.overflow = ""; palcoDemo.replaceChildren(); palcoDemo.dataset.d = ""; aberto = null; });
 $("#ler-cotador").addEventListener("click", () => abrirReadme(COTADOR.repo));
+$$("[data-testar]").forEach(b => b.addEventListener("click", () => abrirProjeto(VISOR.find(p => p.demo === b.dataset.testar), "testar", b.dataset.testar === "loja" ? $("#lojaTelas") : $(".filme .tampa"))));
+$(".filme .note").addEventListener("click", () => abrirProjeto(COTADOR, "testar", $(".filme .tampa"))); $("#lojaTelas").addEventListener("click", () => abrirProjeto(LOJA, "testar", $("#lojaTelas")));
+
+/* loja em destaque: três passos no celular */
+const lojaPassos = $$("#l-passos li"), lojaTelas = $$("#lojaTelas img"), soltos = $$(".solto"); let lojaN = 0, lojaT = 0, lojaVista = false, lojaMao = calmo;
+function passoLoja(i) { lojaN = i; lojaT = 0; [lojaPassos, lojaTelas, soltos].forEach(g => g.forEach((e, k) => e.classList.toggle("on", k === i))); }
+lojaPassos.forEach((l, i) => l.firstChild.addEventListener("click", () => { lojaMao = true; passoLoja(i); })); passoLoja(0);
+function quadroLoja(dt) { if (lojaMao || leitor.open) return; lojaT += dt * 1000; $("#l-passos").style.setProperty("--t", Math.min(1, lojaT / 5000)); if (lojaT > 5000) passoLoja((lojaN + 1) % 3); }
 
 /* demonstração de cada projeto no notebook */
 const outros = $("#mais"), mesaDemo = $("#mesaDemo"), telas = $("#telas"), lista = $("#d-passos"), abas = $("#abas");
@@ -81,11 +101,12 @@ function mostrar(i, usuario) {
   };
   usuario && !calmo ? setTimeout(montar, 480) : montar();
 }
+$("#d-testar").addEventListener("click", () => abrirProjeto(PROJETOS[proj], "testar", $("#mesaDemo .tampa")));
 $("#d-ler").addEventListener("click", () => abrirReadme(PROJETOS[proj].repo));
 $$(".setas button").forEach(b => b.addEventListener("click", () => mostrar(proj + +b.dataset.d, true)));
 let toque = null;
 mesaDemo.addEventListener("pointerdown", e => { toque = e.clientX; });
-addEventListener("pointerup", e => { if (toque === null) return; const d = e.clientX - toque; toque = null; if (Math.abs(d) > 45) mostrar(proj + (d < 0 ? 1 : -1), true); });
+addEventListener("pointerup", e => { if (toque === null) return; const d = e.clientX - toque; toque = null; if (Math.abs(d) < 6 && mesaDemo.contains(e.target)) return abrirProjeto(PROJETOS[proj], "testar", $("#mesaDemo .tampa")); if (Math.abs(d) > 45) mostrar(proj + (d < 0 ? 1 : -1), true); });
 addEventListener("pointercancel", () => { toque = null; });
 function quadroDemo(dt) {
   if (manual || leitor.open) return;
@@ -95,7 +116,7 @@ function quadroDemo(dt) {
 
 /* anel 3D de certificados */
 const area = $("#anelArea"), anel = $("#anel"), N = CERTIFICADOS.length, passo = 360 / N;
-const CORES = ["#ff7b42", "#cfc3f7", "#f4f6f3"];
+const CORES = ["#e0ac3f", "#ece5d6", "#f7f6f3"];
 const porNomes = [...new Set(CERTIFICADOS.map(c => c.por))];
 let R = 0, rot = 0, vel = 0, alvo = null, ativo = -1, arrasta = null, tocado = false, anelVisivel = false;
 const placas = CERTIFICADOS.map((c, i) => {
@@ -206,7 +227,7 @@ const malha = (() => {
   vec3 p=vec3(r*cos(u),r*sin(u),.52*sin(q)+.16*cos(u*4.-t*.6));p*=1.+s*.9;
   float ax=.75+m.y*.7+s*1.1,ay=-.35+m.x*.9+t*.05;p.yz=mat2(cos(ax),sin(ax),-sin(ax),cos(ax))*p.yz;p.xz=mat2(cos(ay),sin(ay),-sin(ay),cos(ay))*p.xz;
   float z=3.4-p.z;v=clamp((p.z+1.5)/3.,0.,1.)*(1.-s*.8);gl_Position=vec4((p.xy*esc/z)*vec2(1./asp,1.)+cen,0.,1.);}`;
-  const fs = `precision mediump float;varying float v;void main(){vec3 c=mix(vec3(.12,.42,.38),vec3(.81,.76,.97),smoothstep(.45,1.,v));gl_FragColor=vec4(c,1.)*(.10+.55*v*v);}`;
+  const fs = `precision mediump float;varying float v;void main(){vec3 c=mix(vec3(.4,.4,.42),vec3(.95,.82,.5),smoothstep(.45,1.,v));gl_FragColor=vec4(c,1.)*(.10+.55*v*v);}`;
   const pr = gl.createProgram();
   for (const [tp, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(tp); gl.shaderSource(h, src); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) return null; gl.attachShader(pr, h); }
   gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
@@ -294,13 +315,14 @@ let pend = false;
 addEventListener("scroll", () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; rolar(); }); } }, { passive: true });
 
 const visao = new IntersectionObserver(es => es.forEach(e => {
+  if (e.target === vitrine) lojaVista = e.isIntersecting;
   if (e.target === caixa) { caixaVista = e.isIntersecting; if (caixaVista && !caixaPronta) soltarPecas(); }
   if (e.target === area) anelVisivel = e.isIntersecting;
   if (e.target === mesaDemo) demoVisivel = e.isIntersecting;
   if (e.target === palco) crachaVisivel = e.isIntersecting;
   if (e.target.id === "barra" && e.isIntersecting) { const a = new Date(2026, 9, 1), b = new Date(2029, 11, 1); e.target.style.setProperty("--v", lim((Date.now() - a) / (b - a) * 100, 4, 100) + "%"); }
 }));
-[area, palco, caixa, mesaDemo, $("#barra")].forEach(e => visao.observe(e));
+[area, palco, caixa, vitrine, mesaDemo, $("#barra")].forEach(e => visao.observe(e));
 
 $("#curriculo").addEventListener("pointermove", e => { if (calmo || e.pointerType === "touch") return; const f = $(".folhas"); f.style.setProperty("--fx", (e.clientX / innerWidth - .5) * 22 + "deg"); f.style.setProperty("--fy", (e.clientY / innerHeight - .5) * -14 + "deg"); });
 
@@ -318,6 +340,7 @@ function quadro(t) {
   if (caixaVista && motor) { Matter.Engine.update(motor, 1000 / 60); pintarPecas(); }
   if (anelVisivel) quadroAnel(dt);
   if (demoVisivel) quadroDemo(dt);
+  if (lojaVista) quadroLoja(dt);
   requestAnimationFrame(quadro);
 }
 if (!calmo) requestAnimationFrame(quadro);

@@ -70,28 +70,29 @@ const AREAS = {
 };
 
 const GH = "https://github.com/FoXy-attack/";
-const COTADOR = { nome: "Cotador de planos de saúde", repo: "cotador-planos-saude", site: "https://cotador-rhuann.netlify.app" };
+const COTADOR = { nome: "Cotador de planos de saúde", repo: "cotador-planos-saude", site: "https://cotador-rhuann.netlify.app", demo: "cotador", nota: "Versão de demonstração, com planos e preços fictícios." };
+const LOJA = { nome: "Loja Canal 12 Moda", site: "https://canal12moda.com.br", demo: "loja", nota: "Versão de demonstração, com peças e preços fictícios." };
 // Cada projeto com "repo" abre o arquivo readmes/<repo>.html dentro do site.
 const PROJETOS = [
-  { nome: "CRM conectado à IA", areas: ["crm", "saude", "ia"], tela: "crm", tec: "Bitrix24, Zapier, MCP e Claude",
+  { nome: "CRM conectado à IA", areas: ["crm", "saude", "ia"], tela: "crm", demo: "crm", nota: "Simulação com leads fictícios. As respostas são roteiros prontos, sem IA ao vivo.", tec: "Bitrix24, Zapier, MCP e Claude",
     texto: "Ferramenta que uso no meu trabalho para não procurar lead por lead.",
     passos: ["Peço o lead por comando, até por voz, e a IA busca no CRM.", "Ela escreve a primeira mensagem de acordo com o perfil do cliente.", "Eu confiro, envio e acompanho a resposta no funil."] },
-  { nome: "Assistente de vagas", areas: ["ia", "web"], repo: "robo-vagas", tela: "vag", tec: "Google Apps Script, API do Gemini e JavaScript",
+  { nome: "Assistente de vagas", areas: ["ia", "web"], repo: "robo-vagas", tela: "vag", demo: "vagas", nota: "O app real, com vagas e análises fictícias.", tec: "Google Apps Script, API do Gemini e JavaScript",
     texto: "Criei para a minha própria busca de emprego.",
     passos: ["Um robô coleta as vagas e guarda em uma planilha.", "A página compara a vaga com o currículo e mostra a aderência.", "Aponta o que falta e monta um currículo adaptado em PDF."] },
-  { nome: "Data Pilot", areas: ["crm", "ia"], repo: "data-pilot", tela: "dat", tec: "Python, pandas, Streamlit e OpenRouter",
+  { nome: "Data Pilot", areas: ["crm", "ia"], repo: "data-pilot", tela: "dat", demo: "dados", nota: "Versão para navegador, com a mesma planilha de exemplo do projeto.", tec: "Python, pandas, Streamlit e OpenRouter",
     texto: "Painel de vendas que responde perguntas em português. Projeto do bootcamp Santander.",
     passos: ["O painel mostra receita, pedidos e ticket médio.", "O gráfico acompanha a receita mês a mês.", "No chat, o código calcula e a IA só explica o resultado."] },
-  { nome: "Detecção de fraude em cartão", areas: ["ia", "crm"], repo: "deteccao-fraude-cartao", tela: "fra", tec: "Python, scikit-learn, XGBoost e SHAP",
+  { nome: "Detecção de fraude em cartão", areas: ["ia", "crm"], repo: "deteccao-fraude-cartao", tela: "fra", demo: "fraude", nota: "Resultados reais do teste que está no GitHub.", tec: "Python, scikit-learn, XGBoost e SHAP",
     texto: "Estudo de machine learning do bootcamp Santander, com uma base pública.",
     passos: ["Comparei três modelos. O melhor achou 81 das 98 fraudes do teste.", "O gráfico mostra quais pistas mais pesam na decisão.", "Também dá para explicar uma fraude específica, passo a passo."] },
-  { nome: "Prospecção de empresas", areas: ["crm", "saude", "ia"], repo: "prospeccao-pme", tela: "pro", tec: "Claude, Zapier, Google Sheets e Apps Script",
+  { nome: "Prospecção de empresas", areas: ["crm", "saude", "ia"], repo: "prospeccao-pme", tela: "pro", demo: "prospeccao", nota: "As regras são as do projeto. Empresas e envios são simulados.", tec: "Claude, Zapier, Google Sheets e Apps Script",
     texto: "Rotina para encontrar empresas com perfil para plano de saúde.",
     passos: ["De manhã, a IA pesquisa empresas e descarta as que não têm perfil.", "Os contatos entram na planilha, com status e acompanhamento.", "No fim do dia sai um relatório com o próximo passo."] },
-  { nome: "Assistente financeiro", areas: ["saude", "ia", "web"], repo: "assistente-financeiro-cotador", site: "https://bolso-saude-em-equilibrio.lovable.app", tela: "fin", tec: "JavaScript, Python, Plaid Sandbox e Lovable",
+  { nome: "Assistente financeiro", areas: ["saude", "ia", "web"], repo: "assistente-financeiro-cotador", site: "https://bolso-saude-em-equilibrio.lovable.app", tela: "fin", demo: "financeiro", nota: "O app real, com dados fictícios.", tec: "JavaScript, Python, Plaid Sandbox e Lovable",
     texto: "Protótipo que mostra se a mensalidade do plano cabe no bolso, com dados fictícios.",
     passos: ["A pessoa pergunta o saldo e recebe a resposta na conversa.", "O assistente organiza os gastos por categoria.", "No fim, compara a sobra do mês com o preço de cada plano."] },
-  { nome: "Segurança para apps com IA", areas: ["web", "ia"], repo: "skill-seguranca-apps-ia", tela: "seg", tec: "Lista de verificação para Claude",
+  { nome: "Segurança para apps com IA", areas: ["web", "ia"], repo: "skill-seguranca-apps-ia", tela: "seg", demo: "seguranca", nota: "Simulação. Nenhum site é atacado de verdade.", tec: "Lista de verificação para Claude",
     texto: "Guia que escrevi depois de auditar o meu próprio cotador.",
     passos: ["Testei meu site como um curioso faria e achei duas falhas.", "Transformei as correções em uma lista com 14 falhas comuns.", "Hoje uso a lista em todo projeto, antes de publicar."] }
 ];

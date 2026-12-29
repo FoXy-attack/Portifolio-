@@ -11,7 +11,7 @@ O visitante escolhe uma área (CRM, planos de saúde, IA ou web) e o site reorga
 - Malha 3D em WebGL na abertura, tambor 3D com a linha do tempo e habilidades com física (Matter.js)
 - Anel 3D de certificados com arraste, inércia e teclado
 - Notebook e celular 3D controlados pela rolagem
-- Demonstração de cada projeto em um notebook 3D, com passos automáticos e README para ler na página
+- Cada projeto pode ser testado na própria página (`demos/`), com dados fictícios e sem enviar nada
 - Versão sem movimento para quem usa "reduzir movimento" no sistema
 - Cabeçalhos de segurança (CSP e outros) em `_headers`
 
