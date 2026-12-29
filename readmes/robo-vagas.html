@@ -1,0 +1,69 @@
+<p>Robô que busca vagas de tecnologia sozinho e uma página que, para cada vaga, calcula a <strong>aderência ao seu currículo</strong>, mostra <strong>o que você já tem e o que falta</strong> e gera um <strong>currículo adaptado</strong> (em texto e PDF) com IA, tudo com ferramentas gratuitas.</p>
+<h2>Como funciona</h2>
+<ol class="fluxo-md"><li>Feed aberto de vagas (Remote OK)</li><li>Robô em Google Apps Script</li><li>Planilha no Google Sheets</li><li>App da Web em JSON</li><li>Página que calcula a aderência com a API do Gemini</li></ol>
+
+<div class="rola"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Arquivo</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robô</td>
+<td><a href="https://github.com/FoXy-attack/robo-vagas/blob/main/apps-script/Codigo.gs" target="_blank" rel="noopener">apps-script/Codigo.gs</a></td>
+<td>Busca vagas por termos (dev, javascript, frontend, ai, python, automation), remove duplicadas e grava na planilha. Pode rodar todo dia com um acionador.</td>
+</tr>
+<tr>
+<td>API</td>
+<td><a href="https://github.com/FoXy-attack/robo-vagas/blob/main/apps-script/Codigo.gs" target="_blank" rel="noopener">apps-script/Codigo.gs</a> (<code>doGet</code>)</td>
+<td>Publica as vagas como JSON, com suporte a JSONP para a página funcionar até como arquivo local.</td>
+</tr>
+<tr>
+<td>Página</td>
+<td><a href="https://github.com/FoXy-attack/robo-vagas/blob/main/web/index.html" target="_blank" rel="noopener">web/index.html</a></td>
+<td>Lista as vagas, lê o currículo em PDF, calcula a aderência, adapta o currículo, gera o PDF e ajuda a responder perguntas de processos seletivos (por texto ou print).</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Funcionalidades</h2>
+<ul>
+<li><strong>Vagas do robô</strong>: lista atualizada com um clique, sem gastar IA. A análise só roda quando você abre uma vaga, para poupar o limite grátis.</li>
+<li><strong>Aderência</strong>: anel de 0 a 100%, com a lista do que você já atende e do que falta reforçar.</li>
+<li><strong>Currículo adaptado</strong>: destaca o que combina com a vaga, sem inventar experiência, e exporta em PDF.</li>
+<li><strong>Texto de apresentação</strong>: 3 a 4 linhas em 1ª pessoa para "por que você?".</li>
+<li><strong>Me ajuda a responder</strong>: cole a pergunta ou suba o print, e a IA sugere uma resposta baseada no seu currículo.</li>
+<li><strong>Escolha automática de modelo</strong>: tenta os modelos Gemini Flash disponíveis e trata limite diário, chave inválida e tempo esgotado.</li>
+</ul>
+<h2>Privacidade</h2>
+<ul>
+<li>A chave do Gemini e o currículo ficam <strong>só no navegador</strong> (localStorage). Nada vai para servidor próprio.</li>
+<li>Nenhuma chave fica no código. A URL do robô é configurada por quem instala.</li>
+</ul>
+<h2>Como montar</h2>
+<p>Passo a passo completo em <a href="https://github.com/FoXy-attack/robo-vagas/blob/main/docs/COMO-MONTAR.md" target="_blank" rel="noopener">docs/COMO-MONTAR.md</a>. Resumo:</p>
+<ol>
+<li>Crie a planilha "Vagas Robô" no Google Sheets.</li>
+<li>Cole <a href="https://github.com/FoXy-attack/robo-vagas/blob/main/apps-script/Codigo.gs" target="_blank" rel="noopener">apps-script/Codigo.gs</a> em Extensões → Apps Script e preencha <code>PLANILHA_ID</code>.</li>
+<li>Rode <code>buscarVagas</code> e publique como App da Web (acesso: qualquer pessoa).</li>
+<li>Em <a href="https://github.com/FoXy-attack/robo-vagas/blob/main/web/index.html" target="_blank" rel="noopener">web/index.html</a>, troque <code>ROBO_URL</code> pela URL <code>/exec</code>.</li>
+<li>Abra a página, cole sua chave grátis do Gemini (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>) e anexe o currículo.</li>
+</ol>
+<h2>Tecnologias</h2>
+<p>Google Apps Script · Google Sheets · Gemini API · HTML/CSS/JavaScript puro · <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">pdf.js</a> · <a href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener">jsPDF</a></p>
+<h2>Limitações</h2>
+<ul>
+<li>As vagas vêm do Remote OK: muitas são remotas e em inglês.</li>
+<li>LinkedIn e Gupy bloqueiam robôs, então vagas desses sites não entram na busca automática.</li>
+<li>O plano grátis do Gemini tem limite diário.</li>
+</ul>
+<h2>Próximos passos</h2>
+<ul>
+<li>Aviso diário por e-mail com as vagas novas</li>
+<li>Painel de entrevistas e candidaturas</li>
+<li>Mais fontes de vagas com foco no Brasil</li>
+</ul>
+<h2>Licença</h2>
+<p>MIT. Veja <a href="https://github.com/FoXy-attack/robo-vagas/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>.</p>

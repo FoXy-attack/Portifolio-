@@ -2,7 +2,7 @@
 
 Meu site pessoal, com projetos, certificados, experiência e currículo: https://rhuanncarvalho.pages.dev
 
-O visitante escolhe a área da vaga (CRM, planos de saúde, IA ou web) e o site reorganiza o crachá, os projetos, os certificados e o currículo para baixar.
+O visitante escolhe uma área (CRM, planos de saúde, IA ou web) e o site reorganiza o crachá, os projetos, os certificados e o currículo para baixar.
 
 ## Destaques técnicos
 
@@ -18,6 +18,7 @@ O visitante escolhe a área da vaga (CRM, planos de saúde, IA ou web) e o site 
 | O que mudar | Onde |
 |---|---|
 | Certificados, projetos e textos de cada área | `dados.js` |
+| README que abre dentro do site | `readmes/<repositório>.html` |
 | Experiência, estudos e contato | `index.html` |
 | Currículos em PDF | `curriculos/` |
 

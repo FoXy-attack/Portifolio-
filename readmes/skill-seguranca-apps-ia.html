@@ -1,0 +1,20 @@
+<p>Skill para o Claude que aplica, desde o início de cada projeto, as proteções contra as falhas mais comuns de sites e apps feitos com IA ("vibe coding"):</p>
+<ul>
+<li>painel/admin aberto</li>
+<li>troca de ID na URL</li>
+<li>chave de API no navegador</li>
+<li>preço, cupom, Pix e plano premium manipulados pelo cliente</li>
+<li>virar admin no cadastro</li>
+<li>códigos fáceis de adivinhar</li>
+<li>prompt injection na IA</li>
+<li>XSS</li>
+<li>senhas no GitHub</li>
+<li>banco de dados aberto</li>
+</ul>
+<p>Também cobre a segurança das contas: gerenciador de senhas, verificação em duas etapas, revisão de acessos conectados, alertas de chave vazada no GitHub e backup dos leads.</p>
+<p>O arquivo principal é o <a href="https://github.com/FoXy-attack/skill-seguranca-apps-ia/blob/main/SKILL.md" target="_blank" rel="noopener"><code>SKILL.md</code></a>. Ele traz as regras, as proteções padrão das funções no servidor, um checklist de testes antes de publicar e o modelo de relatório.</p>
+<h2>Como usar</h2>
+<p>No Claude, adicione a pasta como skill. Ela entra em ação sozinha sempre que um site, app, cotador, painel, API ou automação é criado, revisado ou publicado.</p>
+<h2>Origem</h2>
+<p>A skill foi criada depois de uma auditoria real no meu cotador de planos de saúde. Essa auditoria encontrou um painel aberto sem senha e uma função de IA que aceitava chamadas vindas de fora do site, e as duas falhas foram corrigidas.</p>
+<p>Feito por Rhuann Carvalho, corretor de planos de saúde e estudante de Análise e Desenvolvimento de Sistemas.</p>

@@ -9,7 +9,7 @@
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://rhuanncarvalho.pages.dev/">
 <meta property="og:title" content="Rhuann Mayta Apaza">
-<meta property="og:description" content="Conheço o cliente. Construo a ferramenta. CRM, planos de saúde, automação e IA.">
+<meta property="og:description" content="Conheça minha trajetória, meus projetos, meus certificados e meu currículo.">
 <meta property="og:image" content="https://rhuanncarvalho.pages.dev/img/previa.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,6 +25,7 @@
 <header class="topo">
   <a class="marca" href="#inicio">Rhuann Mayta Apaza</a>
   <nav aria-label="Seções">
+    <a href="#sobre">Sobre mim</a>
     <a href="#projetos">Projetos</a>
     <a href="#certificados">Certificados</a>
     <a href="#experiencia">Experiência</a>
@@ -37,12 +38,9 @@
   <svg class="gravura" id="gravura" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
   <div class="larg">
     <div class="fala">
-      <h1><span>Conheço</span> <span>o cliente.</span> <span>Construo</span> <span>a ferramenta.</span></h1>
-      <p class="intro">Trabalho com planos de saúde e CRM, estudo Análise e Desenvolvimento de Sistemas e crio as automações que uso no dia a dia.</p>
-      <fieldset class="escolha">
-        <legend>Sua vaga é de quê?</legend>
-        <div id="areas"></div>
-      </fieldset>
+      <h1><span>Oi, eu sou</span> <span>o Rhuann</span> <span>Mayta Apaza</span></h1>
+      <p class="intro">Moro em São Paulo, trabalho com planos de saúde e estudo Análise e Desenvolvimento de Sistemas no Senac. Aqui você conhece minha trajetória, meus projetos e meus cursos.</p>
+      <div class="acoes"><a class="bot claro" href="#sobre">Conhecer minha história</a><a class="bot contorno" href="#curriculo">Ver currículo</a></div>
     </div>
     <div class="palco" id="palco">
       <svg class="cordao" id="cordao" aria-hidden="true"><path class="fita"/><path class="risco"/></svg>
@@ -69,8 +67,32 @@
   </div>
 </section>
 
-<section class="motivo" id="motivo" aria-live="polite">
+<section class="sobre" id="sobre">
   <div class="larg">
+    <h2>Quem sou eu</h2>
+    <div class="bio">
+      <p>Comecei a trabalhar em 2018 e passei por atendimento ao público, operação e logística. Em 2024 entrei na área de planos de saúde, e foi onde me encontrei.</p>
+      <p>Hoje sou Analista Comercial e SDR na Help Planos de Saúde. Converso todo dia com empresas e famílias, explico como cada plano funciona e acompanho cada pessoa no CRM.</p>
+      <p>No meio desse trabalho comecei a usar IA para facilitar minha rotina. Criei um cotador online, automatizei mensagens e fiz sites para outros negócios. Gostei tanto que, em outubro de 2026, comecei a faculdade de Análise e Desenvolvimento de Sistemas.</p>
+      <p>Procuro uma empresa onde eu possa juntar as duas coisas: o atendimento, que já conheço, e a tecnologia, que estudo todos os dias.</p>
+    </div>
+    <ol class="caminho">
+      <li><b>2018</b>Primeiro emprego</li>
+      <li><b>2024</b>Planos de saúde</li>
+      <li><b>2025</b>Help Planos de Saúde</li>
+      <li><b>2026</b>Faculdade, sites e IA</li>
+    </ol>
+  </div>
+</section>
+
+<section class="motivo" id="motivo">
+  <div class="larg escolha-area">
+      <fieldset class="escolha">
+        <legend>O que você quer saber sobre mim?</legend>
+        <div id="areas"></div>
+      </fieldset>
+  </div>
+  <div class="larg conteudo" aria-live="polite">
     <h2 id="m-tit"></h2>
     <div>
       <p id="m-txt"></p>
@@ -91,7 +113,7 @@
           <p>Um assistente tira dúvidas por texto e voz. O pedido chega com origem e status em um painel protegido por senha.</p>
         </div>
         <a class="bot claro" href="https://cotador-rhuann.netlify.app" target="_blank" rel="noopener">Abrir o cotador</a>
-        <a class="lk" href="https://github.com/FoXy-attack/cotador-planos-saude" target="_blank" rel="noopener">Ver o código</a>
+        <button class="lk" id="ler-cotador" type="button">Ler o README</button>
       </div>
       <div class="mesa" aria-hidden="true">
         <div class="note">
@@ -113,7 +135,7 @@
       <span class="solto c">Pix com o valor exato</span>
     </div>
     <div class="texto">
-      <h2>Canal 12 Moda, uma loja de verdade</h2>
+      <h2>Loja online Canal 12 Moda</h2>
       <p>Loja online de atacado para uma marca de moda feminina do Brás. Levantei o que a lojista precisava, desenvolvi, publiquei e cuido da manutenção.</p>
       <p>Tem cadastro de clientes, frete automático pela API do Melhor Envio e Pix com QR Code. Os cadastros caem em uma planilha da própria loja.</p>
       <a class="bot escuro" href="https://canal12moda.com.br" target="_blank" rel="noopener">Visitar a loja</a>
@@ -123,7 +145,7 @@
 
 <section class="outros" aria-labelledby="t-outros">
   <div class="larg cab">
-    <h2 id="t-outros">Automação, dados e IA</h2>
+    <div><h2 id="t-outros">Mais projetos meus</h2><p class="sub-t">Quase todos estão no GitHub. Abra o README para ver o problema, como funciona e as tecnologias.</p></div>
     <div class="setas"><button type="button" data-c="trilho" data-d="-1" aria-label="Projeto anterior"></button><button type="button" data-c="trilho" data-d="1" aria-label="Próximo projeto"></button></div>
   </div>
   <div class="trilho" id="trilho" tabindex="0" aria-label="Projetos, role para o lado"></div>
@@ -132,7 +154,7 @@
 <section class="certs" id="certificados">
   <div class="larg">
     <h2><span id="c-num"></span> certificados</h2>
-    <p>Gire para ver todos. Os que combinam com a vaga escolhida ficam em destaque.</p>
+    <p>Gire para ver todos. Abaixo do anel você vê o que eu aprendi em cada curso.</p>
   </div>
   <div class="anel-area" id="anelArea" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Certificados. Use as setas do teclado para girar.">
     <div class="anel" id="anel"></div>
@@ -178,8 +200,8 @@
 <section class="fim" id="curriculo">
   <div class="larg">
     <div class="texto">
-      <h2>Leve o currículo que combina com a vaga</h2>
-      <p>Prefere conversar? Respondo por WhatsApp e e-mail.</p>
+      <h2>Meu currículo e meus contatos</h2>
+      <p>Baixe o currículo da área que interessa ou fale comigo por WhatsApp e e-mail.</p>
       <div class="contatos">
         <a class="bot escuro" href="https://wa.me/5511986094177?text=Oi%2C%20Rhuann!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20uma%20vaga." target="_blank" rel="noopener">WhatsApp (11) 98609-4177</a>
         <a class="bot vazado" href="mailto:rhuannmodz@gmail.com">rhuannmodz@gmail.com</a>
@@ -196,6 +218,13 @@
 </main>
 <footer><div class="larg"><span>Rhuann de Carvalho Mayta Apaza, São Paulo</span><a href="sites/index.html">Precisa de um site para o seu negócio?</a></div></footer>
 <noscript><p class="semjs">Ative o JavaScript para ver projetos e certificados, ou baixe o currículo acima.</p></noscript>
+<dialog id="leitor" aria-labelledby="l-tit">
+  <div class="l-caixa">
+    <header><h2 id="l-tit"></h2><div><a class="bot claro" id="l-site" target="_blank" rel="noopener">Abrir o projeto</a><a class="bot contorno" id="l-gh" target="_blank" rel="noopener">Ver no GitHub</a><button type="button" id="l-fechar" aria-label="Fechar"></button></div></header>
+    <nav id="guia" aria-label="Projetos no GitHub"></nav>
+    <article id="readme" tabindex="0"></article>
+  </div>
+</dialog>
 <script src="dados.js"></script>
 <script src="app.js"></script>
 </body>

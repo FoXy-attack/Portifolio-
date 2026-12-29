@@ -1,0 +1,119 @@
+<p>Painel de vendas em Python que também conversa: você pergunta em português, e um agente de IA responde com as métricas que o código calculou.</p>
+<h2>📖 O que o Data Pilot faz</h2>
+<p>O Data Pilot tem dois menus:</p>
+<ul>
+<li><strong>📊 Painel:</strong> mostra a receita total, os pedidos, o ticket médio e a receita por mês, com filtro por categoria.</li>
+<li><strong>💬 Converse com os dados:</strong> o usuário faz uma pergunta em português, e a IA escolhe sozinha qual ferramenta usar para responder.</li>
+</ul>
+<p>A regra principal do projeto é: <strong>o Python calcula, a IA só explica</strong>. Assim, a IA não inventa números: todo número da resposta vem de uma função do código.</p>
+<h2>📂 De onde vêm os dados</h2>
+<p>Como não encontrei a planilha original usada nas aulas, usei uma <strong>planilha de vendas de exemplo</strong> (<code>data/sales.csv</code>), com 248 pedidos de uma loja em 2025. Ela foi criada com "sujeiras" de propósito, como acontece no mundo real:</p>
+<ul>
+<li>o status escrito de jeitos diferentes (<code>Concluído</code>, <code>CONCLUIDO</code>, <code>concluido</code>...)</li>
+<li>pedidos repetidos</li>
+<li>datas em formato de texto</li>
+</ul>
+<p>O arquivo <code>limpeza.py</code> arruma tudo isso e salva a planilha limpa em <code>data/vendas_limpas.csv</code>.</p>
+<h2>🏗️ Como o projeto está organizado</h2>
+<p>O projeto é dividido em camadas, cada uma num arquivo:</p>
+<div class="rola"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limpeza.py</code></td>
+<td>🧹 limpa os dados: datas, status, duplicados e a coluna de receita</td>
+</tr>
+<tr>
+<td><code>metricas.py</code></td>
+<td>🧮 calcula as métricas de vendas, uma função por pergunta de negócio</td>
+</tr>
+<tr>
+<td><code>app.py</code></td>
+<td>🎨 mostra o painel e o chat no navegador, com o Streamlit</td>
+</tr>
+<tr>
+<td><code>chat.py</code></td>
+<td>💬 conecta com a IA pelo OpenRouter e define as ferramentas que ela pode usar</td>
+</tr>
+</tbody>
+</table></div>
+<h2>🛠️ Como instalar e rodar</h2>
+<p><strong>1. Instale as bibliotecas:</strong></p>
+<pre><code class="language-bash">python -m pip install pandas streamlit plotly python-dotenv openai
+</code></pre>
+<p><strong>2. Configure a chave da IA:</strong></p>
+<p>Crie uma conta gratuita no <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a>, gere uma chave de API, e copie o arquivo <code>.env.example</code> para um arquivo novo chamado <code>.env</code>. Depois, coloque a sua chave nele:</p>
+<pre><code>OPENROUTER_API_KEY=sua_chave_aqui
+OPENROUTER_MODEL=openrouter/free
+</code></pre>
+<blockquote>
+<p>⚠️ O arquivo <code>.env</code> guarda a chave secreta e está no <code>.gitignore</code>, então ele <strong>não</strong> vai para o GitHub.</p>
+</blockquote>
+<p><strong>3. Limpe os dados:</strong></p>
+<pre><code class="language-bash">python limpeza.py
+</code></pre>
+<p><strong>4. Rode o app:</strong></p>
+<pre><code class="language-bash">python -m streamlit run app.py
+</code></pre>
+<h2>🔧 As ferramentas que o modelo pode chamar</h2>
+<p>No chat, a IA recebe uma lista de "ferramentas", cada uma com um nome e uma descrição. Lendo as descrições, ela escolhe sozinha qual função chamar. Quem faz a conta é sempre o Python.</p>
+<div class="rola"><table>
+<thead>
+<tr>
+<th>Ferramenta</th>
+<th>O que calcula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>receita_total</code></td>
+<td>a receita total dos pedidos concluídos</td>
+</tr>
+<tr>
+<td><code>total_pedidos</code></td>
+<td>quantos pedidos foram concluídos</td>
+</tr>
+<tr>
+<td><code>ticket_medio</code></td>
+<td>quanto, em média, cada pedido gastou</td>
+</tr>
+<tr>
+<td><code>clientes_unicos</code></td>
+<td>quantos clientes diferentes compraram</td>
+</tr>
+<tr>
+<td><code>taxa_cancelamento</code></td>
+<td>a porcentagem de pedidos cancelados</td>
+</tr>
+<tr>
+<td><code>receita_por_cliente</code> ✨</td>
+<td>quanto, em média, cada cliente gastou no total</td>
+</tr>
+</tbody>
+</table></div>
+<h2>✨ A melhoria que eu escolhi</h2>
+<p>Escolhi criar uma <strong>métrica nova</strong>: a <strong>receita média por cliente</strong>. Ela é diferente do ticket médio porque divide a receita pelos <strong>clientes</strong>, e não pelos pedidos. Como um mesmo cliente pode fazer vários pedidos, ela mostra quanto cada cliente vale para a loja. O resultado foi <strong>R$ 1.923,43</strong>, mais que o dobro do ticket médio (R$ 943,57), o que mostra que os clientes costumam voltar para comprar de novo.</p>
+<p>Para o chat aprender a responder sobre ela, só precisei de três passos: criei a função no <code>metricas.py</code>, escrevi a etiqueta com a descrição no <code>chat.py</code>, e coloquei o nome na agenda de funções. Não precisei mudar mais nada: o agente aprendeu sozinho a usar a ferramenta nova.</p>
+<h2>📸 Prints</h2>
+<p><strong>Painel:</strong></p>
+<p><img loading="lazy" alt="Painel" src="readmes/data-pilot-painel.webp" /></p>
+<p><strong>Gráfico de receita por mês:</strong></p>
+<p><img loading="lazy" alt="Gráfico" src="readmes/data-pilot-grafico.webp" /></p>
+<p><strong>Conversa com os dados:</strong></p>
+<p><img loading="lazy" alt="Chat" src="readmes/data-pilot-chat.webp" /></p>
+<h2>⚠️ Limitações que eu descobri testando</h2>
+<ul>
+<li>O modelo gratuito (<code>openrouter/free</code>) escolhe uma IA diferente a cada pergunta, e algumas não sabem usar ferramentas direito. Às vezes, em vez do número, a resposta vem como um texto estranho. Perguntando de novo, normalmente funciona.</li>
+<li>Quando troca de menu, o chat esquece a conversa, porque o Streamlit recarrega a página a cada clique.</li>
+</ul>
+<h2>🔭 Melhorias futuras</h2>
+<ul>
+<li>Guardar o histórico da conversa, para o chat não esquecer as mensagens ao trocar de menu.</li>
+<li>Escolher um modelo gratuito fixo que suporte ferramentas, para as respostas ficarem mais estáveis.</li>
+<li>Criar ferramentas com parâmetros, como um período de datas.</li>
+</ul>

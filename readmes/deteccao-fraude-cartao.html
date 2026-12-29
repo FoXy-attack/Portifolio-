@@ -1,0 +1,98 @@
+<p>Este projeto usa modelos de Machine Learning para tentar descobrir compras fraudulentas em cartões de crédito. O maior problema aqui é que <strong>quase tudo é compra normal</strong>: apenas <strong>0,17%</strong> dos registros são fraudes. Por isso, um modelo comum pode errar feio nas fraudes mesmo parecendo ir bem.</p>
+<hr />
+<h2>📊 Sobre os Dados</h2>
+<p>A base tem <strong>284.807 compras</strong> e <strong>31 colunas</strong>:</p>
+<ul>
+<li><strong><code>V1</code> a <code>V28</code>:</strong> Colunas numéricas criadas por uma transformação matemática (PCA) para esconder os dados originais e proteger a privacidade dos clientes.</li>
+<li><strong><code>Time</code>:</strong> Tempo em segundos desde a primeira compra da base.</li>
+<li><strong><code>Amount</code>:</strong> Valor em dinheiro da compra.</li>
+<li><strong><code>Class</code>:</strong> Resposta certa — <code>1</code> significa fraude (492 casos) e <code>0</code> significa compra normal (284.315 casos).</li>
+</ul>
+<hr />
+<h2>🛠️ O Que Foi Feito nos Dados e nos Modelos</h2>
+<ol>
+<li><strong>Preparação dos dados:</strong>
+   * Apliquei logaritmo no valor da compra (<code>Amount_log</code>) para suavizar compras muito caras em relação às comuns.
+   * Padronizei <code>Time</code> e <code>Amount_log</code> para deixá-los na mesma escala. <em>(Observação: no Random Forest e no XGBoost, essa padronização foi feita antes de separar treino e teste; no futuro, vale colocar tudo dentro de um Pipeline para deixar o processo ainda mais organizado e seguro.)</em></li>
+<li><strong>Separação em treino e teste:</strong>
+   * Dividi os dados em <strong>80% para treino</strong> e <strong>20% para teste</strong>, mantendo a mesma proporção de fraudes (~0,17%) nos dois lados.</li>
+<li><strong>Testando modelos:</strong>
+   * <strong>Regressão Logística:</strong> Um modelo mais simples, usado como ponto de partida.
+   * <strong>Random Forest:</strong> Conjunto de várias árvores de decisão, ajustado para dar mais atenção às fraudes.
+   * <strong>XGBoost:</strong> Modelo mais avançado, configurado com um peso perto de <strong>577,29</strong> para dar bastante importância às fraudes (que são raras).</li>
+<li><strong>Ajustando a régua (limiar) e buscando configurações:</strong>
+   * Usei um <code>Pipeline</code> na Regressão Logística para juntar a padronização e o modelo em uma sequência só.
+   * Quando baixei a régua de decisão de <code>0.5</code> para <code>0.3</code> na Regressão Logística, a chance de pegar fraudes (<strong>recall</strong>) subiu de <strong>0,653 para 0,694</strong>, enquanto a <strong>precisão</strong> caiu de <strong>0,831 para 0,756</strong>. Em fraude, aceitar alguns alarmes falsos a mais costuma ser melhor do que deixar passar uma fraude de verdade.
+   * No teste de configurações (<code>GridSearchCV</code>), o valor <strong><code>C = 1</code></strong> foi o que se saiu melhor para achar fraudes.</li>
+<li><strong>Entendendo por que o modelo escolheu fraude (SHAP):</strong>
+   * No gráfico geral (<code>beeswarm</code>), a coluna <strong><code>V14</code></strong> foi a que mais pesou. Quando os valores de <code>V14</code> são baixos (pontos azuis), o modelo tende a apontar fraude. Outras colunas como <code>V4</code>, <code>V12</code> e <code>V8</code> também ajudam.
+   * No gráfico de uma fraude específica (<code>waterfall</code>), a coluna <strong><code>V14</code> empurrou o resultado para fraude com <code>+7,02</code></strong>, ajudando o modelo a bater o martelo.
+   * <strong>Limitação das colunas <code>V1</code> a <code>V28</code>:</strong> Como elas passaram por transformação para manter sigilo, não sabemos o que cada uma significa no mundo real (como loja, horário exato ou tipo de produto). Isso ajuda a achar padrões matemáticos, mas limita explicar o motivo comercial da compra.</li>
+</ol>
+<hr />
+<h2>📈 Resultados dos Modelos</h2>
+<p>Se um modelo dissesse que <strong>nenhuma compra é fraude</strong>, ele acertaria <strong>99,83%</strong> das vezes só porque quase tudo é normal — mas não pegaria nenhuma fraude! Por isso, o foco foi olhar como cada modelo se sai nas <strong>fraudes (<code>Class = 1</code>)</strong>:</p>
+<div class="rola"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: center;">Precisão (Fraude)</th>
+<th style="text-align: center;">Recall (Fraude)</th>
+<th style="text-align: center;">F1-Score (Fraude)</th>
+<th style="text-align: center;">Alarmes Falsos</th>
+<th style="text-align: center;">Fraudes Encontradas (de 98)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Regressão Logística</strong></td>
+<td style="text-align: center;">0.827</td>
+<td style="text-align: center;">0.633</td>
+<td style="text-align: center;">0.717</td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">62</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Random Forest</strong></td>
+<td style="text-align: center;"><strong>0.961</strong></td>
+<td style="text-align: center;">0.745</td>
+<td style="text-align: center;">0.839</td>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: center;">73</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>XGBoost</strong></td>
+<td style="text-align: center;">0.871</td>
+<td style="text-align: center;"><strong>0.827</strong></td>
+<td style="text-align: center;"><strong>0.848</strong></td>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;"><strong>81</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Mais fraudes pegadas:</strong> O <strong>XGBoost</strong> encontrou <strong>81 das 98 fraudes</strong> no teste.</li>
+<li><strong>Menos sustos para clientes:</strong> O <strong>Random Forest</strong> errou apenas <strong>3 compras normais</strong> marcando como fraude.</li>
+</ul>
+<hr />
+<h2>🔄 O Que Eu Mudei em Relação ao Roteiro da Expert</h2>
+<ul>
+<li><strong>Calculei o peso da fraude na mão a partir dos dados:</strong> Em vez de chutar um número, calculei a proporção entre compras normais e fraudes no treino (<code>~577,29</code>) para o XGBoost dar o peso certo à fraude.</li>
+<li><strong>Olhei a matriz de confusão e expliquei uma fraude por vez:</strong> Além das notas gerais, usei a matriz de confusão para ver exatamente quantas fraudes foram achadas e quantos alarmes falsos aconteceram, e usei o gráfico <em>waterfall</em> para entender uma fraude específica passo a passo.</li>
+</ul>
+<hr />
+<h2>💻 Ferramentas Usadas</h2>
+<ul>
+<li><strong>Python 3</strong></li>
+<li><strong><code>pandas</code> e <code>numpy</code></strong> (mexer com tabelas e números)</li>
+<li><strong><code>scikit-learn</code> e <code>xgboost</code></strong> (criar, treinar e testar os modelos)</li>
+<li><strong><code>matplotlib</code> e <code>shap</code></strong> (fazer gráficos e explicar as decisões do modelo)</li>
+</ul>
+<hr />
+<h2>🚀 Como Rodar</h2>
+<ol>
+<li>Abra o notebook no <strong>Google Colab</strong> (ou baixe o projeto do GitHub).</li>
+<li>Instale as bibliotecas necessárias:
+   ```bash
+   pip install pandas numpy scikit-learn xgboost matplotlib shap</li>
+</ol>

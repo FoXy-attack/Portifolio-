@@ -1,0 +1,78 @@
+<p>Sistema de prospecção B2B para corretores de <strong>planos de saúde empresariais (PME)</strong>. Uma IA (Claude) pesquisa empresas brasileiras com perfil de compra, valida o e-mail publicado e alimenta uma planilha-CRM no Google Sheets. Um robô em Google Apps Script faz os envios com limite diário, e no fim do dia a IA manda um relatório do funil para o celular.</p>
+<blockquote>
+<p>Projeto construído com Claude (Cowork) + Zapier + Google Sheets. Sem servidor, sem banco de dados, sem custo de infraestrutura.</p>
+</blockquote>
+<h2>Como funciona</h2>
+<ol class="fluxo-md"><li>07h: a IA pesquisa empresas</li><li>Planilha CRM no Google Sheets</li><li>Robô envia os e-mails, com limite diário</li><li>18h: a IA resume o funil</li><li>Relatório chega no celular</li></ol>
+
+<div class="rola"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Quem faz</th>
+<th>Quando</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Captação</td>
+<td>Claude (rotina agendada)</td>
+<td>Seg–sex, 07h</td>
+<td>Lê a planilha, confere a fila, pesquisa empresas novas e grava até completar 5 na fila</td>
+</tr>
+<tr>
+<td>Envio</td>
+<td>Google Apps Script</td>
+<td>Gatilho do próprio script</td>
+<td>Envia o 1º e-mail e os follow-ups, respeitando o limite diário da aba Config</td>
+</tr>
+<tr>
+<td>Relatório</td>
+<td>Claude (rotina agendada)</td>
+<td>Seg–sex, 18h</td>
+<td>Resume envios do dia, respostas, descadastros, erros e próximo passo</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Regras de qualificação de leads</h2>
+<p>A rotina de captação só aceita uma empresa se <strong>todas</strong> as condições forem verdadeiras:</p>
+<ul>
+<li>Empresa privada com <strong>30+ funcionários CLT</strong> (faixa ideal: 30 a 500)</li>
+<li>Setores com equipe operacional: indústrias, metalúrgicas, transportadoras, construtoras, distribuidoras, redes regionais de varejo, facilities, call centers, agroindústrias, frigoríficos, gráficas, engenharia</li>
+<li>E-mail <strong>publicado</strong> no site oficial ou em diretório empresarial. Nunca deduzido ("contato@dominio" sem ter visto publicado é descartado)</li>
+<li>Domínio próprio da empresa. Descarta Gmail/Hotmail/Outlook/UOL/BOL/Terra/Yahoo e e-mails de escritórios de contabilidade</li>
+<li>Sem duplicidade de nome ou e-mail com o que já está na planilha</li>
+</ul>
+<p>Fica de fora: escolas, ONGs, fundações, associações, órgãos públicos, MEI e empresas com menos de 30 funcionários.</p>
+<h2>Ritmo de envio (conta nova)</h2>
+<p>Para proteger a reputação do remetente, o sistema trabalha com <strong>fila curta</strong>:</p>
+<ul>
+<li>O robô envia no máximo <strong>5 e-mails por dia</strong> (configurável na aba Config)</li>
+<li>A captação só adiciona empresas quando a fila de status <code>Novo</code> tem menos de 5</li>
+<li>Resultado: nunca há centenas de leads esperando, e o volume pode subir aos poucos</li>
+</ul>
+<p>Veja <a href="https://github.com/FoXy-attack/prospeccao-pme/blob/main/docs/entregabilidade.md" target="_blank" rel="noopener">docs/entregabilidade.md</a> para o checklist completo (SPF/DKIM/DMARC, aquecimento, bounces e LGPD).</p>
+<h2>Estrutura do repositório</h2>
+<pre><code>prompts/
+  captacao-leads.md       Prompt da rotina diária de captação (07h)
+  relatorio-diario.md     Prompt da rotina diária de relatório (18h)
+docs/
+  planilha.md             Estrutura das abas Leads e Config e ciclo de status
+  entregabilidade.md      Checklist de entregabilidade e LGPD
+  instalacao.md           Passo a passo para montar o sistema
+config/
+  agendamentos.json       Horários (cron) das rotinas
+  variaveis.example.env   Variáveis a preencher (IDs da planilha e conexão)
+exemplos/
+  leads-exemplo.csv       Planilha de exemplo com dados fictícios
+</code></pre>
+<h2>Tecnologias</h2>
+<ul>
+<li><strong>Claude (Cowork)</strong>: rotinas agendadas com pesquisa na web e subagentes</li>
+<li><strong>Zapier MCP</strong>: leitura e escrita no Google Sheets (<code>GoogleSheetsV2CLIAPI</code>)</li>
+<li><strong>Google Sheets</strong>: CRM e fila de envio</li>
+<li><strong>Google Apps Script</strong>: robô de envio (não incluído neste repositório)</li>
+</ul>
+<h2>Licença</h2>
+<p>MIT. Veja <a href="https://github.com/FoXy-attack/prospeccao-pme/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>.</p>

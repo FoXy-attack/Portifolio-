@@ -1,4 +1,5 @@
 "use strict";
+const raiz = document.documentElement;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -30,6 +31,27 @@ const novoSelo = i => {
 gravar($("#gravura"), [[490, 31, .24, 7], [330, 23, .3, 6], [190, 17, .36, 5]]);
 gravar($("#selo"), [[105, 19, .3, 5], [62, 11, .4, 4]]);
 
+/* leitor de README */
+const LEITURA = [COTADOR, ...PROJETOS.filter(p => p.repo)], leitor = $("#leitor"), guia = $("#guia"), folha = $("#readme"), guardado = {};
+LEITURA.forEach(p => { const b = el("button", "", p.nome); b.type = "button"; b.dataset.r = p.repo; b.addEventListener("click", () => abrirReadme(p.repo)); guia.append(b); });
+async function abrirReadme(repo) {
+  const p = LEITURA.find(x => x.repo === repo); if (!p) return;
+  if (!leitor.open) { leitor.showModal(); raiz.style.overflow = "hidden"; }
+  guia.querySelectorAll("button").forEach(b => { const s = b.dataset.r === repo; b.setAttribute("aria-current", s); if (s) guia.scrollTo({ left: b.offsetLeft - 20 }); });
+  $("#l-tit").textContent = p.nome; $("#l-gh").href = GH + repo; const s = $("#l-site"); s.hidden = !p.site; if (p.site) s.href = p.site;
+  leitor.dataset.r = repo; folha.textContent = "Abrindo o README…";
+  try {
+    if (!guardado[repo]) { const q = await fetch("readmes/" + repo + ".html"); if (!q.ok) throw 0; guardado[repo] = await q.text(); }
+    if (leitor.dataset.r !== repo) return;
+    folha.innerHTML = guardado[repo]; /* arquivo do próprio site, sem texto de visitantes */
+  } catch { folha.textContent = "Não consegui abrir o README aqui. Use o botão Ver no GitHub."; }
+  folha.scrollTop = 0; folha.classList.remove("troca"); void folha.offsetWidth; folha.classList.add("troca");
+}
+$("#l-fechar").addEventListener("click", () => leitor.close());
+leitor.addEventListener("click", e => { if (e.target === leitor) leitor.close(); });
+leitor.addEventListener("close", () => { raiz.style.overflow = ""; });
+$("#ler-cotador").addEventListener("click", () => abrirReadme(COTADOR.repo));
+
 /* projetos */
 const trilho = $("#trilho");
 const cartoes = PROJETOS.map(p => {
@@ -37,9 +59,10 @@ const cartoes = PROJETOS.map(p => {
   if (p.img) { const i = el("img"); i.src = p.img; i.alt = "Tela do projeto " + p.nome; i.width = p.w; i.height = p.h; i.loading = "lazy"; m.append(i); }
   if (p.fluxo) { const u = el("ol", "fluxo"); p.fluxo.forEach((f, i) => { const l = el("li", "", f); l.style.setProperty("--i", i); u.append(l); }); m.append(u); }
   if (p.fraude) { const f = el("div", "fraude"); f.append(el("div", "", "Fraudes encontradas, de 98")); p.fraude.forEach(([n, v]) => { const d = el("div", "", n + ": " + v), t = el("i"); t.style.setProperty("--v", v / 98 * 100 + "%"); d.append(t); f.append(d); }); m.append(f); }
-  const tag = el("span", "combina", "Combina com a vaga");
+  const tag = el("span", "combina", "Desta área");
   pe.append(tag);
-  if (p.link) { const a = el("a", "", "Ver no GitHub"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; pe.append(a); }
+  if (p.repo) { const a = el("button", "ler", "Ler o README"); a.type = "button"; a.addEventListener("click", () => abrirReadme(p.repo)); pe.append(a); }
+  if (!p.repo) pe.append(el("span", "", "Uso no trabalho"));
   b.append(el("h3", "", p.nome), el("p", "", p.texto), pe); c.append(m, b); trilho.append(c);
   return { c, p, tag };
 });
@@ -68,7 +91,7 @@ const placas = CERTIFICADOS.map((c, i) => {
   e.append(f, v); anel.append(e); return e;
 });
 $("#c-num").textContent = N;
-CERTIFICADOS.forEach(c => { const l = el("li"); l.append(el("b", "", c.nome), [c.por, c.horas, c.data].filter(Boolean).join(", ")); if (c.link) { const a = el("a", "", "Verificar"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; l.append(". ", a); } $("#c-lista").append(l); });
+CERTIFICADOS.forEach(c => { const l = el("li"); l.append(el("b", "", c.nome), [c.por, c.horas, c.data].filter(Boolean).join(", ")); if (c.link) { const a = el("a", "", "Verificar"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; l.append(". ", a); } if (c.aprendi) l.append(el("span", "", c.aprendi.join(". ") + ".")); $("#c-lista").append(l); });
 function medir() {
   const w = placas[0].offsetWidth; R = Math.round((w + 22) / 2 / Math.tan(Math.PI / N));
   placas.forEach((p, i) => p.style.transform = `rotateY(${i * passo}deg) translateZ(${R}px)`);
@@ -79,7 +102,9 @@ function pintarAnel() {
   const i = ((Math.round(-rot / passo) % N) + N) % N;
   if (i !== ativo) {
     ativo = i; const c = CERTIFICADOS[i], f = $("#c-ficha");
-    f.replaceChildren(el("h3", "", c.nome), el("p", "", [c.por, c.horas, c.data].filter(Boolean).join(", ")));
+    const u = el("ul", "aprendi"); (c.aprendi || []).forEach((t, k) => { const li = el("li", "", t); li.style.animationDelay = k * 70 + "ms"; u.append(li); });
+    f.replaceChildren(el("h3", "", c.nome), el("p", "", [c.por, c.horas, c.data].filter(Boolean).join(", ")), el("p", "sub", "O que eu aprendi"), u);
+    (c.projeto || []).forEach(r => { const b = el("button", "ler", "Projeto: " + LEITURA.find(x => x.repo === r).nome); b.type = "button"; b.addEventListener("click", () => abrirReadme(r)); f.append(b); });
     if (c.link) { const a = el("a", "", "Verificar certificado"); a.href = c.link; a.target = "_blank"; a.rel = "noopener"; f.append(a); }
   }
 }
@@ -152,7 +177,7 @@ function escolher(id, usuario) {
   $$("#areas button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === id));
   $("#cargo").textContent = a.cargo; $("#m-tit").textContent = a.titulo; $("#m-txt").textContent = a.texto;
   $("#m-chips").replaceChildren(...a.chips.map(c => el("li", "", c)));
-  const cv = $("#m-cv"); cv.href = a.cv; cv.textContent = "Baixar currículo para esta vaga";
+  const cv = $("#m-cv"); cv.href = a.cv; cv.textContent = "Baixar currículo desta área";
   $$(".folha").forEach(f => f.classList.toggle("on", f.getAttribute("href") === a.cv));
   cartoes.sort((x, y) => y.p.areas.includes(id) - x.p.areas.includes(id));
   cartoes.forEach(({ c, p, tag }) => { tag.hidden = !p.areas.includes(id); trilho.append(c); });
@@ -161,7 +186,7 @@ function escolher(id, usuario) {
   if (usuario) {
     vira = false; if (!calmo) { giro -= 360; const u = corda[PTS - 1]; u.px = u.x + 9; }
     irPara(CERTIFICADOS.findIndex(c => c.areas.includes(id)));
-    const g = $("#motivo .larg"); g.classList.remove("troca"); void g.offsetWidth; g.classList.add("troca");
+    const g = $("#motivo .conteudo"); g.classList.remove("troca"); void g.offsetWidth; g.classList.add("troca");
   }
 }
 for (const [id, a] of Object.entries(AREAS)) { const b = el("button", "", a.botao); b.type = "button"; b.dataset.a = id; b.addEventListener("click", () => escolher(id, true)); $("#areas").append(b); }
@@ -173,7 +198,7 @@ function centrar() {
 }
 
 /* rolagem */
-const raiz = document.documentElement, filme = $(".filme"), mesa = $(".mesa"), cenas = $$(".cenas p"), vitrine = $("#vitrine"), linha = $("#linha"), itens = $$("#linha li");
+const filme = $(".filme"), mesa = $(".mesa"), cenas = $$(".cenas p"), vitrine = $("#vitrine"), linha = $("#linha"), itens = $$("#linha li");
 function rolar() {
   const vh = innerHeight;
   raiz.style.setProperty("--sp", scrollY / Math.max(1, raiz.scrollHeight - vh));
