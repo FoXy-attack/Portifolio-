@@ -35,10 +35,11 @@
 
 <main>
 <section class="hero" id="inicio">
+  <canvas class="malha" id="malha" aria-hidden="true"></canvas>
   <svg class="gravura" id="gravura" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
   <div class="larg">
     <div class="fala">
-      <h1><span>Oi, eu sou</span> <span>o Rhuann</span> <span>Mayta Apaza</span></h1>
+      <h1 id="nome" aria-label="Oi, eu sou o Rhuann Mayta Apaza"><span>Oi, eu sou</span> <span>o Rhuann</span> <span>Mayta Apaza</span></h1>
       <p class="intro">Moro em São Paulo, trabalho com planos de saúde e estudo Análise e Desenvolvimento de Sistemas no Senac. Aqui você conhece minha trajetória, meus projetos e meus cursos.</p>
       <div class="acoes"><a class="bot claro" href="#sobre">Conhecer minha história</a><a class="bot contorno" href="#curriculo">Ver currículo</a></div>
     </div>
@@ -67,22 +68,18 @@
   </div>
 </section>
 
-<section class="sobre" id="sobre">
-  <div class="larg">
+<section class="historia" id="sobre">
+  <div class="fixa"><div class="larg">
     <h2>Quem sou eu</h2>
-    <div class="bio">
-      <p>Comecei a trabalhar em 2018 e passei por atendimento ao público, operação e logística. Em 2024 entrei na área de planos de saúde, e foi onde me encontrei.</p>
-      <p>Hoje sou Analista Comercial e SDR na Help Planos de Saúde. Converso todo dia com empresas e famílias, explico como cada plano funciona e acompanho cada pessoa no CRM.</p>
-      <p>No meio desse trabalho comecei a usar IA para facilitar minha rotina. Criei um cotador online, automatizei mensagens e fiz sites para outros negócios. Gostei tanto que, em outubro de 2026, comecei a faculdade de Análise e Desenvolvimento de Sistemas.</p>
-      <p>Procuro uma empresa onde eu possa juntar as duas coisas: o atendimento, que já conheço, e a tecnologia, que estudo todos os dias.</p>
-    </div>
-    <ol class="caminho">
-      <li><b>2018</b>Primeiro emprego</li>
-      <li><b>2024</b>Planos de saúde</li>
-      <li><b>2025</b>Help Planos de Saúde</li>
-      <li><b>2026</b>Faculdade, sites e IA</li>
+    <div class="tambor" aria-hidden="true"><div class="rolo" id="rolo"><b>2018</b><b>2024</b><b>2025</b><b>2026</b><b>Agora</b></div></div>
+    <ol class="caps" id="caps">
+      <li><h3><span class="ano">2018. </span>Comecei a trabalhar</h3><p>Até 2024, passei por atendimento ao público, operação e logística.</p></li>
+      <li><h3><span class="ano">2024. </span>Entrei em planos de saúde</h3><p>Comecei como Consultor Comercial na Golden Benefícios e me encontrei na área.</p></li>
+      <li><h3><span class="ano">2025. </span>Cheguei à Help Planos de Saúde</h3><p>Sou Analista Comercial e SDR. Converso todo dia com empresas e famílias, explico como cada plano funciona e acompanho cada pessoa no CRM.</p></li>
+      <li><h3><span class="ano">2026. </span>A tecnologia entrou na minha rotina</h3><p>Usei IA para criar um cotador, automatizar mensagens e desenvolver sites. Gostei tanto que comecei a faculdade de Análise e Desenvolvimento de Sistemas.</p></li>
+      <li><h3><span class="ano">Agora. </span>Procuro uma empresa para crescer</h3><p>Quero juntar o atendimento, que já conheço, com a tecnologia, que estudo todos os dias.</p></li>
     </ol>
-  </div>
+  </div></div>
 </section>
 
 <section class="motivo" id="motivo">
@@ -94,11 +91,11 @@
   </div>
   <div class="larg conteudo" aria-live="polite">
     <h2 id="m-tit"></h2>
-    <div>
+    <div class="lado">
       <p id="m-txt"></p>
-      <ul class="chips" id="m-chips"></ul>
       <a class="bot escuro" id="m-cv" download></a>
     </div>
+    <div class="caixa" id="caixa"><ul class="chips" id="m-chips" aria-label="O que eu sei usar"></ul><p class="aviso">Pode pegar e jogar</p></div>
   </div>
 </section>
 
@@ -211,8 +208,8 @@
 <section class="fim" id="curriculo">
   <div class="larg">
     <div class="texto">
-      <h2>Meu currículo e meus contatos</h2>
-      <p>Baixe o currículo da área que interessa ou fale comigo por WhatsApp e e-mail.</p>
+      <h2>Vamos conversar sobre a vaga?</h2>
+      <p>Procuro vaga CLT, em São Paulo ou remota. Baixe o currículo da área e me chame por WhatsApp ou e-mail.</p>
       <div class="contatos">
         <a class="bot escuro" href="https://wa.me/5511986094177?text=Oi%2C%20Rhuann!%20Vi%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20uma%20vaga." target="_blank" rel="noopener">WhatsApp (11) 98609-4177</a>
         <a class="bot vazado" href="mailto:rhuannmodz@gmail.com">rhuannmodz@gmail.com</a>
@@ -227,7 +224,7 @@
   </div>
 </section>
 </main>
-<footer><div class="larg"><span>Rhuann de Carvalho Mayta Apaza, São Paulo</span><a href="sites/index.html">Precisa de um site para o seu negócio?</a></div></footer>
+<footer><div class="larg"><span>Rhuann de Carvalho Mayta Apaza, São Paulo</span><a href="#inicio">Voltar ao início</a></div></footer>
 <noscript><p class="semjs">Ative o JavaScript para ver projetos e certificados, ou baixe o currículo acima.</p></noscript>
 <dialog id="leitor" aria-labelledby="l-tit">
   <div class="l-caixa">
@@ -236,6 +233,7 @@
     <article id="readme" tabindex="0"></article>
   </div>
 </dialog>
+<script src="lib/matter.min.js"></script>
 <script src="dados.js"></script>
 <script src="app.js"></script>
 </body>
