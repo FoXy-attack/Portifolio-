@@ -1,17 +1,24 @@
-# Portfólio — Rhuann Carvalho
+# Portfólio de Rhuann Mayta Apaza
 
-Página com meus projetos de criação de sites, catálogos online e QR Codes.
+Meu site pessoal, com projetos, certificados, experiência e currículo: https://rhuanncarvalho.pages.dev
 
-## Projetos em destaque
+O visitante escolhe a área da vaga (CRM, planos de saúde, IA ou web) e o site reorganiza o crachá, os projetos, os certificados e o currículo para baixar.
 
-- **Canal 12 Moda** — loja virtual de atacado de moda feminina, com cadastro de clientes, frete automático (API Melhor Envio), Pix e catálogo integrado ao Google Sheets. No ar em [canal12moda.com.br](https://canal12moda.com.br).
-- **Cotador de Planos de Saúde** — simulador online com cálculo por idade, comparação entre operadoras e envio da cotação pelo WhatsApp. [Abrir o cotador](https://cotador-rhuann.netlify.app/).
+## Destaques técnicos
 
-## Tecnologias
+- HTML, CSS e JavaScript puro, sem bibliotecas
+- Crachá 3D com cordão simulado por física (integração de Verlet), que pode ser puxado e virado
+- Anel 3D de certificados com arraste, inércia e teclado
+- Notebook e celular 3D controlados pela rolagem
+- Versão sem movimento para quem usa "reduzir movimento" no sistema
+- Cabeçalhos de segurança (CSP e outros) em `_headers`
 
-HTML, CSS e JavaScript puro, layout responsivo (celular e computador), hospedagem na Cloudflare Pages.
+## Como atualizar
 
-## Contato
+| O que mudar | Onde |
+|---|---|
+| Certificados, projetos e textos de cada área | `dados.js` |
+| Experiência, estudos e contato | `index.html` |
+| Currículos em PDF | `curriculos/` |
 
-WhatsApp: (11) 98609-4177 · E-mail: rhuannmodz@gmail.com
-
+A página de criação de sites fica em `/sites/`. Hospedagem na Cloudflare Pages.
