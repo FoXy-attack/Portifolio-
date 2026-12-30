@@ -1,4 +1,4 @@
-# Portfólio de Rhuann Mayta Apaza
+# Portfólio de Rhuann de Carvalho Mayta Apaza
 
 Meu site pessoal, com projetos, certificados, experiência e currículo: https://rhuanncarvalho.pages.dev
 
